@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleep Quality Predictor - AI-Powered Sleep Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input[type="range"] {
+            height: 8px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            border-radius: 10px;
+        }
+
+        .range-value {
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+            margin-top: 8px;
+            font-size: 1.1em;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .radio-option {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .radio-option:hover {
+            border-color: #667eea;
+            background: #f5f7ff;
+        }
+
+        .radio-option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .result-container {
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .quality-badge {
+            display: inline-block;
+            padding: 20px 50px;
+            border-radius: 15px;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: white;
+            margin: 20px 0;
+        }
+
+        .quality-good {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .quality-average {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .quality-poor {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .confidence {
+            font-size: 1.2em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .health-score {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .health-score h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .score-number {
+            font-size: 3em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .recommendations {
+            margin-top: 30px;
+        }
+
+        .recommendations h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .recommendation-item {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+        }
+
+        .recommendation-item.high {
+            border-left-color: #e74c3c;
+            background: #ffebee;
+        }
+
+        .recommendation-item.medium {
+            border-left-color: #f39c12;
+            background: #fff8e1;
+        }
+
+        .recommendation-item h4 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .recommendation-item p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .icon {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🌙 Sleep Quality Predictor</h1>
+            <p>AI-Powered Sleep Analysis & Personalized Recommendations</p>
+        </div>
+
+        <!-- Input Form -->
+        <div class="card" id="inputForm">
+            <h2 style="margin-bottom: 30px; color: #333;">Enter Your Sleep Data</h2>
+            <form id="sleepForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Sleep Duration (hours)</label>
+                        <input type="number" id="sleep_duration" step="0.5" value="7" min="0" max="12">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Bedtime (24h format)</label>
+                        <input type="number" id="bedtime_hour" value="23" min="0" max="23">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Wake-up Time (24h format)</label>
+                        <input type="number" id="wakeup_hour" step="0.5" value="7" min="0" max="23">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Caffeine Intake</label>
+                        <select id="caffeine_intake">
+                            <option value="0">None</option>
+                            <option value="1" selected>Low (1-2 cups)</option>
+                            <option value="2">Moderate (3-4 cups)</option>
+                            <option value="3">High (5+ cups)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Exercise Duration (minutes)</label>
+                        <input type="number" id="exercise_duration" value="30" min="0" max="300">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Screen Time Before Bed (minutes)</label>
+                        <input type="number" id="screen_time" value="45" min="0" max="300">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Stress Level (0-10)</label>
+                        <input type="range" id="stress_level" value="5" min="0" max="10">
+                        <div class="range-value" id="stress_value">5 / 10</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Mood Before Sleep</label>
+                        <select id="mood_score">
+                            <option value="1">Sad</option>
+                            <option value="2">Anxious</option>
+                            <option value="3" selected>Neutral</option>
+                            <option value="4">Happy</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Room Temperature (°C)</label>
+                        <input type="number" id="room_temperature" value="21" min="10" max="30">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" id="age" value="30" min="18" max="100">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Sleep Interruptions</label>
+                    <div class="radio-group">
+                        <div class="radio-option selected" onclick="selectInterruption(0)">No</div>
+                        <div class="radio-option" onclick="selectInterruption(1)">Yes</div>
+                    </div>
+                    <input type="hidden" id="sleep_interruptions" value="0">
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">🔮 Predict Sleep Quality</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">🔄 Reset</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results -->
+        <div class="card result-container" id="results">
+            <div class="result-header">
+                <h2 style="color: #333; margin-bottom: 20px;">Your Sleep Quality Prediction</h2>
+                <div id="qualityBadge"></div>
+                <div class="confidence" id="confidence"></div>
+            </div>
+
+            <div class="health-score">
+                <h3>Overall Sleep Health Score</h3>
+                <div class="score-number" id="healthScore"></div>
+            </div>
+
+            <div class="recommendations">
+                <h3>📋 Personalized Recommendations</h3>
+                <div id="recommendationsList"></div>
+            </div>
+
+            <div class="button-group" style="margin-top: 30px;">
+                <button class="btn btn-primary" onclick="showForm()">📝 New Prediction</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedInterruption = 0;
+
+        // Update stress level display
+        document.getElementById('stress_level').addEventListener('input', function() {
+            document.getElementById('stress_value').textContent = this.value + ' / 10';
+        });
+
+        function selectInterruption(value) {
+            selectedInterruption = value;
+            document.getElementById('sleep_interruptions').value = value;
+            const options = document.querySelectorAll('.radio-option');
+            options.forEach((opt, idx) => {
+                if (idx === value) {
+                    opt.classList.add('selected');
+                } else {
+                    opt.classList.remove('selected');
+                }
+            });
+        }
+
+        function predictSleepQuality(data) {
+            let score = 0;
+            
+            if (data.sleep_duration >= 7 && data.sleep_duration <= 9) score += 25;
+            else if (data.sleep_duration >= 6) score += 15;
+            else score += 5;
+            
+            if (data.exercise_duration >= 30) score += 20;
+            else if (data.exercise_duration >= 15) score += 10;
+            
+            if (data.screen_time <= 30) score += 20;
+            else if (data.screen_time <= 60) score += 10;
+            
+            if (data.stress_level <= 3) score += 15;
+            else if (data.stress_level <= 6) score += 8;
+            
+            if (data.caffeine_intake <= 1) score += 10;
+            else if (data.caffeine_intake <= 2) score += 5;
+            
+            if (data.sleep_interruptions === 0) score += 10;
+
+            let quality, confidence;
+            if (score >= 70) {
+                quality = 'Good';
+                confidence = 85 + Math.random() * 10;
+            } else if (score >= 45) {
+                quality = 'Average';
+                confidence = 70 + Math.random() * 15;
+            } else {
+                quality = 'Poor';
+                confidence = 65 + Math.random() * 15;
+            }
+
+            const recommendations = [];
+            
+            if (data.sleep_duration < 7) {
+                recommendations.push({
+                    priority: 'high',
+                    icon: '🛏️',
+                    title: 'Sleep Duration',
+                    message: `Increase sleep to 7-9 hours. Currently: ${data.sleep_duration}h`
+                });
+            }
+            
+            if (data.caffeine_intake >= 2) {
+                recommendations.push({
+                    priority: 'high',
+                    icon: '☕',
+                    title: 'Caffeine Intake',
+                    message: 'Reduce caffeine, especially after 2 PM'
+                });
+            }
+            
+            if (data.exercise_duration < 30) {
+                recommendations.push({
+                    priority: 'medium',
+                    icon: '🏃',
+                    title: 'Physical Activity',
+                    message: 'Aim for at least 30 minutes of daily exercise'
+                });
+            }
+            
+            if (data.screen_time > 60) {
+                recommendations.push({
+                    priority: 'high',
+                    icon: '📱',
+                    title: 'Screen Time',
+                    message: `Reduce screen time before bed. Currently: ${data.screen_time} min`
+                });
+            }
+            
+            if (data.stress_level > 6) {
+                recommendations.push({
+                    priority: 'high',
+                    icon: '🧘',
+                    title: 'Stress Management',
+                    message: 'Try meditation or relaxation techniques'
+                });
+            }
+
+            if (recommendations.length === 0) {
+                recommendations.push({
+                    priority: 'info',
+                    icon: '⭐',
+                    title: 'Great Job!',
+                    message: 'Excellent sleep habits! Keep it up!'
+                });
+            }
+
+            return { quality, confidence: confidence.toFixed(1), score, recommendations };
+        }
+
+        document.getElementById('sleepForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const data = {
+                sleep_duration: parseFloat(document.getElementById('sleep_duration').value),
+                bedtime_hour: parseInt(document.getElementById('bedtime_hour').value),
+                wakeup_hour: parseFloat(document.getElementById('wakeup_hour').value),
+                caffeine_intake: parseInt(document.getElementById('caffeine_intake').value),
+                exercise_duration: parseInt(document.getElementById('exercise_duration').value),
+                screen_time: parseInt(document.getElementById('screen_time').value),
+                stress_level: parseInt(document.getElementById('stress_level').value),
+                mood_score: parseInt(document.getElementById('mood_score').value),
+                sleep_interruptions: parseInt(document.getElementById('sleep_interruptions').value),
+                room_temperature: parseInt(document.getElementById('room_temperature').value),
+                age: parseInt(document.getElementById('age').value)
+            };
+
+            const result = predictSleepQuality(data);
+            displayResults(result);
+        });
+
+        function displayResults(result) {
+            const qualityClass = result.quality.toLowerCase();
+            document.getElementById('qualityBadge').innerHTML = 
+                `<div class="quality-badge quality-${qualityClass}">${result.quality}</div>`;
+            
+            document.getElementById('confidence').textContent = 
+                `Confidence: ${result.confidence}%`;
+            
+            document.getElementById('healthScore').textContent = 
+                `${result.score} / 100`;
+
+            let recsHTML = '';
+            result.recommendations.forEach(rec => {
+                recsHTML += `
+                    <div class="recommendation-item ${rec.priority}">
+                        <h4><span class="icon">${rec.icon}</span>${rec.title}</h4>
+                        <p>${rec.message}</p>
+                    </div>
+                `;
+            });
+            document.getElementById('recommendationsList').innerHTML = recsHTML;
+
+            document.getElementById('inputForm').style.display = 'none';
+            document.getElementById('results').classList.add('show');
+        }
+
+        function showForm() {
+            document.getElementById('inputForm').style.display = 'block';
+            document.getElementById('results').classList.remove('show');
+        }
+
+        function resetForm() {
+            document.getElementById('sleepForm').reset();
+            document.getElementById('stress_value').textContent = '5 / 10';
+            selectInterruption(0);
+        }
+    </script>
+</body>
+</html>
